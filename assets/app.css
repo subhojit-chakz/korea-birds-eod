@@ -156,6 +156,22 @@ input, select {
   text-align:right;
 }
 .count-cell b { color:var(--ink); display:block; font-size:17px; }
+.references {
+  border-top:1px solid var(--border);
+  color:var(--ink2);
+  font-size:13px;
+  line-height:1.55;
+  margin-top:28px;
+  padding-top:18px;
+}
+.references h2 {
+  color:var(--ink);
+  font-size:17px;
+  margin:0 0 8px;
+}
+.references p {
+  margin:8px 0 0;
+}
 
 .species-page {
   display:grid;

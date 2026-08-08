@@ -15,11 +15,10 @@ The site includes:
 ### Option 1: Clone with Git
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/korea-birds-eod.git
+git clone https://github.com/subhojit-chakz/korea-birds-eod.git
 cd korea-birds-eod
 ```
 
-Replace `YOUR_USERNAME` with the GitHub account or organization that hosts the repository.
 
 ### Option 2: Download ZIP from GitHub
 

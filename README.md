@@ -73,6 +73,11 @@ data/
 
 The `korea_birds_single.html` file is useful as an archive, but it is larger and may load more slowly.
 
+
+## Adaptive animation of species through the year
+Link: https://subhojit-chakz.github.io/korea-birds-eod/eod_adaptive_animation_browser.html
+
+
 ## Notes
 
 - The checklist and species data are stored locally in `data/`.

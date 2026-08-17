@@ -77,6 +77,15 @@ The `korea_birds_single.html` file is useful as an archive, but it is larger and
 ## Adaptive animation of species through the year
 Link: https://subhojit-chakz.github.io/korea-birds-eod/eod_adaptive_animation_browser.html
 
+## Species outlier probability calculator
+Link: https://subhojit-chakz.github.io/korea-birds-eod/site/outlier.html
+
+### How to use the above link
+The above link tries to estimate whether a bird record is likely normal or an outlier based on historical eBird EOD records for South Korea.
+
+Select a species, choose a location and month, then click **Calculate**. You may also enter latitude and longitude; if provided, the page will automatically match the coordinates to the nearest supported Korea location. The result shows estimated normal/outlier probability and the evidence used, including nearest-location fallback when no direct local records exist.
+
+
 
 ## Notes
 

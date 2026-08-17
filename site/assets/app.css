@@ -309,6 +309,108 @@ figure { margin:0; }
 #map { height:100vh; width:100%; }
 .leaflet-container { background:var(--plane); }
 
+.outlier-shell {
+  margin:0 auto;
+  max-width:1180px;
+  padding:22px 28px 44px;
+}
+.outlier-form {
+  align-items:end;
+  display:grid;
+  gap:12px;
+  grid-template-columns:minmax(260px, 1fr) 190px 120px 120px 150px 120px;
+  margin-bottom:18px;
+}
+.location-status {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.45;
+  margin:-8px 0 18px;
+  min-height:19px;
+}
+.location-status.error {
+  color:var(--accent);
+}
+.primary-button {
+  background:var(--ink);
+  border:0;
+  border-radius:8px;
+  color:var(--surface);
+  cursor:pointer;
+  font:700 14px system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:42px;
+  padding:10px 14px;
+}
+.outlier-result {
+  display:grid;
+  gap:1px;
+  grid-template-columns:1.25fr 0.75fr;
+}
+.probability-panel,
+.evidence-grid div,
+.model-note {
+  background:var(--surface);
+}
+.probability-panel {
+  padding:22px;
+}
+.probability-row {
+  display:grid;
+  gap:1px;
+  grid-template-columns:1fr 1fr;
+  margin:16px 0;
+}
+.probability-row b {
+  display:block;
+  font-size:46px;
+  line-height:1;
+}
+.probability-row span,
+.evidence-grid span {
+  color:var(--muted);
+  display:block;
+  font-size:12px;
+  margin-top:5px;
+}
+.meter {
+  background:var(--surface2);
+  border-radius:999px;
+  height:12px;
+  margin:0 0 14px;
+  overflow:hidden;
+}
+.meter div {
+  background:linear-gradient(90deg,var(--accent),var(--good));
+  height:100%;
+  transition:width .18s ease;
+  width:0;
+}
+.evidence-grid {
+  display:grid;
+  gap:1px;
+  grid-template-columns:1fr;
+}
+.evidence-grid div {
+  padding:18px;
+}
+.evidence-grid b {
+  display:block;
+  font-size:26px;
+}
+.model-note {
+  color:var(--ink2);
+  font-size:13px;
+  line-height:1.55;
+  margin-top:18px;
+  padding:18px;
+}
+.model-note h2 {
+  color:var(--ink);
+  font-size:17px;
+  margin:0 0 8px;
+}
+.model-note p { margin:0; }
+
 @media (max-width:860px) {
   .topbar { align-items:start; flex-direction:column; padding:18px; }
   .checklist-shell { padding:18px; }
@@ -327,4 +429,10 @@ figure { margin:0; }
     max-height:none;
   }
   #map { height:62vh; }
+  .outlier-shell { padding:18px; }
+  .outlier-form,
+  .outlier-result {
+    grid-template-columns:1fr;
+  }
+  .probability-row b { font-size:36px; }
 }

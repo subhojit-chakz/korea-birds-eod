@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Species Map · South Korea eBird EOD</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="species-page">
+  <aside class="species-panel">
+    <a class="back-link" href="index.html">← Checklist</a>
+    <h1 id="commonName">Loading species</h1>
+    <p id="scientificName" class="sci"></p>
+    <p id="description" class="description"></p>
+    <p id="dataMessage" class="data-message" hidden></p>
+
+    <div id="checklistDetails" class="checklist-details"></div>
+
+    <div class="facts">
+      <div><b id="totalObs">0</b><span>observations</span></div>
+      <div><b id="dateRange">—</b><span>date range</span></div>
+      <div><b id="provinces">0</b><span>province-level areas</span></div>
+    </div>
+
+    <div class="year-control">
+      <label>Observation years</label>
+      <div class="yearrow">
+        <output id="fromOut"></output>
+        <input id="fromYear" type="range">
+        <input id="toYear" type="range">
+        <output id="toOut"></output>
+      </div>
+    </div>
+
+    <figure>
+      <figcaption>Monthly observation share</figcaption>
+      <div class="chart-wrap">
+        <svg id="monthlyChart" viewBox="0 0 340 170" width="100%" role="img" aria-label="Monthly observation distribution"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>Annual observations</figcaption>
+      <svg id="yearlyChart" viewBox="0 0 340 120" width="100%" role="img" aria-label="Annual observation counts"></svg>
+    </figure>
+
+    <div class="legendbar"><span>Fewer</span><div class="grad"></div><span>More</span></div>
+    <p class="note">
+      Map cells are local 0.1-degree bins generated from the GBIF Simple occurrence download.
+      <a id="ebirdLink" target="_blank" rel="noopener">Open eBird species page</a>
+    </p>
+  </aside>
+
+  <main id="map" aria-label="Species observation map"></main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/species.js"></script>
+</body>
+</html>

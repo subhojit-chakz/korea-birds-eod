@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Birds of South Korea · eBird EOD Checklist</title>
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="checklist-page">
+  <header class="topbar">
+    <div>
+      <h1>Birds of South Korea</h1>
+      <p>Checklist and local EOD observation summaries for species recorded in Korea.</p>
+    </div>
+    <div class="source-note">
+      Data: eBird Observation Dataset via GBIF
+    </div>
+  </header>
+
+  <main class="checklist-shell">
+    <section class="controls" aria-label="Checklist filters">
+      <label class="field">
+        <span>Search</span>
+        <input id="search" type="search" placeholder="Common name, scientific name, family">
+      </label>
+      <label class="field">
+        <span>Visualization</span>
+        <select id="vizFilter">
+          <option value="all">All species</option>
+          <option value="yes">Has map data</option>
+          <option value="no">Insufficient map data</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Order</span>
+        <select id="orderFilter">
+          <option value="all">All orders</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="summary-strip" aria-label="Dataset summary">
+      <div><b id="speciesCount">0</b><span>species</span></div>
+      <div><b id="vizCount">0</b><span>with map links</span></div>
+      <div><b id="obsCount">0</b><span>observations</span></div>
+    </section>
+
+    <section>
+      <div class="list-head">
+        <h2>Species Checklist</h2>
+        <span id="visibleCount"></span>
+      </div>
+      <div id="speciesList" class="species-list" aria-live="polite"></div>
+    </section>
+
+    <section class="references" aria-label="References">
+      <h2>References</h2>
+      <p>
+        Imani J, Audette C, Auer T, Barker S, Barry J, Charnoky M, Crowley C, Curtis J,
+        Davies I, Davis C, Diaz R, Feinberg A, Fink D, Ganger J, Garrett J, Gerbracht J,
+        Hanks C, Hayes M, Hochachka W, Iliff M, Jordan A, Ligocki S, Long T, Morris W,
+        Morrow S, Oldham L, Padilla Obregon F, Robinson O, Rodewald A, Ruiz-Gutierrez V,
+        Schloss M, Smith A, Smith J, Stillman A, Stokowski M, Strimas-Mackey M, Sullivan B,
+        Tedeschi A, Weber D, Wolf H, Wood C (2025). EOD - eBird Observation Dataset.
+        Cornell Lab of Ornithology. Occurrence dataset
+        <a href="https://doi.org/10.15468/aomfnb" target="_blank" rel="noopener">https://doi.org/10.15468/aomfnb</a>,
+        accessed via GBIF.org on 2026-08-08.
+      </p>
+      <p>
+        Dataset page:
+        <a href="https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e#citation" target="_blank" rel="noopener">
+          GBIF: EOD - eBird Observation Dataset
+        </a>.
+      </p>
+    </section>
+  </main>
+
+  <script src="assets/checklist.js"></script>
+</body>
+</html>

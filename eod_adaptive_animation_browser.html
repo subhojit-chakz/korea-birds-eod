@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EOD Adaptive Animation Browser</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html, body, #map { height: 100%; margin: 0; }
+    body { color: #202124; font-family: Arial, Helvetica, sans-serif; }
+    .panel {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid #b8c0c6;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+      padding: 10px 12px;
+      width: 360px;
+    }
+    h1 { font-size: 15px; margin: 0 0 8px; }
+    .search-row { display: grid; gap: 6px; grid-template-columns: 1fr auto; margin-bottom: 8px; }
+    input[type="search"] {
+      border: 1px solid #aeb6bd;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 14px;
+      min-width: 0;
+      padding: 7px 8px;
+    }
+    button {
+      background: #1f2328;
+      border: 0;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 7px 10px;
+    }
+    .results {
+      border: 1px solid #d4d9dd;
+      border-radius: 5px;
+      display: none;
+      max-height: 190px;
+      overflow: auto;
+    }
+    .result { background: white; border-bottom: 1px solid #eef0f2; cursor: pointer; padding: 7px 8px; }
+    .result:hover { background: #edf4ff; }
+    .result strong { display: block; font-size: 13px; }
+    .result span { color: #5d6871; display: block; font-size: 12px; }
+    .species-title { font-size: 19px; font-weight: 700; margin: 10px 0 0; }
+    .species-subtitle, .meta { color: #4d5961; font-size: 12px; margin: 2px 0 8px; }
+    .frame-name { font-size: 22px; font-weight: 700; margin: 8px 0 2px; }
+    .controls { align-items: center; display: grid; gap: 8px; grid-template-columns: auto 1fr; }
+    input[type="range"] { width: 100%; }
+    .month-bars { display: grid; gap: 2px; grid-template-columns: repeat(12, 1fr); margin-top: 8px; }
+    .month-bar { background: #d9dee3; border-radius: 2px; height: 28px; position: relative; }
+    .month-bar span { background: #3a78c2; bottom: 0; display: block; position: absolute; width: 100%; }
+    .month-bar.active { outline: 2px solid #1f2328; }
+    .labels {
+      color: #5d6871;
+      display: grid;
+      font-size: 10px;
+      grid-template-columns: repeat(12, 1fr);
+      margin-top: 2px;
+      text-align: center;
+    }
+    .popup { font-size: 13px; min-width: 230px; }
+    @media (max-width: 700px) { .panel { width: min(350px, calc(100vw - 38px)); } }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const DATA_ROOT = 'site/data/adaptive_animation/';
+    let speciesList = [];
+    let currentSpecies = null;
+    let currentPayload = null;
+    let currentFrameIndex = 0;
+    let playing = true;
+    let timer = null;
+    const cache = new Map();
+
+    const map = L.map('map', { preferCanvas: true }).setView([36.5, 127.8], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const layer = L.layerGroup().addTo(map);
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    async function fetchJson(path) {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`Could not load ${path}`);
+      return await response.json();
+    }
+
+    async function getPayload(species) {
+      if (!cache.has(species.key)) {
+        cache.set(species.key, await fetchJson(DATA_ROOT + species.file));
+      }
+      return cache.get(species.key);
+    }
+
+    function popupHtml(cluster) {
+      const dateRange = cluster.ld && cluster.ld !== cluster.fd ? `${cluster.fd} to ${cluster.ld}` : cluster.fd;
+      const localities = cluster.loc.length ? cluster.loc.map(escapeHtml).join('<br>') : 'not available';
+      return `
+        <div class="popup">
+          <b>Observation records:</b> ${cluster.n.toLocaleString()}<br>
+          <b>Date range:</b> ${escapeHtml(dateRange)}<br>
+          <b>Reported individuals:</b> ${cluster.i.toLocaleString()}<br>
+          <b>Representative localities:</b><br>${localities}
+        </div>
+      `;
+    }
+
+    function findSpecies(query) {
+      const normalized = query.trim().toLocaleLowerCase();
+      if (!normalized) return [];
+      return speciesList
+        .filter((species) => species.searchText.includes(normalized))
+        .sort((a, b) => {
+          const aStarts = a.commonName.toLocaleLowerCase().startsWith(normalized) ? 0 : 1;
+          const bStarts = b.commonName.toLocaleLowerCase().startsWith(normalized) ? 0 : 1;
+          if (aStarts !== bStarts) return aStarts - bStarts;
+          return b.totalObservations - a.totalObservations;
+        })
+        .slice(0, 20);
+    }
+
+    function renderResults(matches) {
+      const results = document.getElementById('results');
+      if (!matches.length) {
+        results.style.display = 'none';
+        results.innerHTML = '';
+        return;
+      }
+      results.innerHTML = matches.map((species) => `
+        <div class="result" data-key="${escapeHtml(species.key)}">
+          <strong>${escapeHtml(species.commonName)}</strong>
+          <span>${escapeHtml(species.scientificName)} | ${species.totalObservations.toLocaleString()} records</span>
+        </div>
+      `).join('');
+      results.style.display = 'block';
+      results.querySelectorAll('[data-key]').forEach((item) => {
+        item.addEventListener('click', () => selectSpecies(item.dataset.key));
+      });
+    }
+
+    function renderFrame(index) {
+      if (!currentSpecies || !currentPayload) return;
+      const frames = currentPayload.frames || [];
+      if (!frames.length) return;
+      currentFrameIndex = (index + frames.length) % frames.length;
+      const frame = frames[currentFrameIndex];
+      layer.clearLayers();
+      const clusters = currentPayload.clusters.filter((cluster) => cluster.f === frame.id);
+      for (const cluster of clusters) {
+        const marker = L.circleMarker([cluster.lat, cluster.lng], {
+          radius: cluster.r,
+          color: '#1f2328',
+          weight: 0.8,
+          fillColor: '#3a78c2',
+          fillOpacity: 0.68
+        });
+        marker.bindTooltip(`${frame.label} | ${cluster.n.toLocaleString()} observations`);
+        marker.bindPopup(popupHtml(cluster));
+        marker.addTo(layer);
+      }
+      document.getElementById('frameName').textContent = frame.label;
+      document.getElementById('frameCount').textContent = frame.count.toLocaleString();
+      document.getElementById('frameRange').max = frames.length - 1;
+      document.getElementById('frameRange').value = currentFrameIndex;
+      document.querySelectorAll('[data-month]').forEach((bar) => {
+        bar.classList.toggle('active', Number(bar.dataset.month) === frame.month);
+      });
+      scheduleNextFrame();
+    }
+
+    function scheduleNextFrame() {
+      clearTimeout(timer);
+      if (!playing || !currentPayload) return;
+      const frame = currentPayload.frames[currentFrameIndex];
+      timer = setTimeout(() => renderFrame(currentFrameIndex + 1), frame?.duration || 800);
+    }
+
+    function fitSelectedSpecies() {
+      if (!currentPayload) return;
+      const bounds = currentPayload.clusters.map((cluster) => [cluster.lat, cluster.lng]);
+      if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 8 });
+    }
+
+    async function selectSpecies(key) {
+      const species = speciesList.find((item) => item.key === key);
+      if (!species) return;
+      currentSpecies = species;
+      document.getElementById('speciesTitle').textContent = species.commonName;
+      document.getElementById('speciesSubtitle').textContent = 'Loading...';
+      document.getElementById('searchBox').value = species.commonName;
+      document.getElementById('results').style.display = 'none';
+      currentPayload = await getPayload(species);
+      document.getElementById('speciesSubtitle').textContent = `${species.scientificName} | ${species.totalObservations.toLocaleString()} records | ${species.firstObservationDate} to ${species.lastObservationDate}`;
+      const totals = currentPayload.monthTotals || {};
+      const maxMonthCount = Math.max(...Object.values(totals), 1);
+      document.querySelectorAll('[data-month]').forEach((bar) => {
+        const month = bar.dataset.month;
+        const height = Math.max(2, Math.round((totals[month] || 0) / maxMonthCount * 28));
+        bar.querySelector('span').style.height = `${height}px`;
+      });
+      fitSelectedSpecies();
+      const frames = currentPayload.frames || [];
+      const bestIndex = Math.max(0, frames.findIndex((frame) => frame.count === Math.max(...frames.map((f) => f.count))));
+      renderFrame(bestIndex);
+    }
+
+    const control = L.control({ position: 'topright' });
+    control.onAdd = function () {
+      const div = L.DomUtil.create('div', 'panel');
+      div.innerHTML = `
+        <h1>EOD Adaptive Time Animation</h1>
+        <div class="search-row">
+          <input id="searchBox" type="search" placeholder="Search common or scientific name">
+          <button id="searchButton" type="button">Search</button>
+        </div>
+        <div id="results" class="results"></div>
+        <div id="speciesTitle" class="species-title"></div>
+        <div id="speciesSubtitle" class="species-subtitle">Loading species index...</div>
+        <div class="frame-name" id="frameName">January</div>
+        <div class="meta"><span id="frameCount">0</span> observation records in this time slice</div>
+        <div class="controls">
+          <button id="playButton" type="button">Pause</button>
+          <input id="frameRange" type="range" min="0" max="11" value="0" step="1">
+        </div>
+        <div class="month-bars">
+          <div class="month-bar" data-month="1"><span></span></div>
+          <div class="month-bar" data-month="2"><span></span></div>
+          <div class="month-bar" data-month="3"><span></span></div>
+          <div class="month-bar" data-month="4"><span></span></div>
+          <div class="month-bar" data-month="5"><span></span></div>
+          <div class="month-bar" data-month="6"><span></span></div>
+          <div class="month-bar" data-month="7"><span></span></div>
+          <div class="month-bar" data-month="8"><span></span></div>
+          <div class="month-bar" data-month="9"><span></span></div>
+          <div class="month-bar" data-month="10"><span></span></div>
+          <div class="month-bar" data-month="11"><span></span></div>
+          <div class="month-bar" data-month="12"><span></span></div>
+        </div>
+        <div class="labels"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+        <div class="meta" style="margin-top:8px">Empty months pass quickly; high-record months split into week-like slices.</div>
+      `;
+      L.DomEvent.disableClickPropagation(div);
+      return div;
+    };
+    control.addTo(map);
+
+    document.getElementById('searchBox').addEventListener('input', (event) => {
+      renderResults(findSpecies(event.target.value));
+    });
+    document.getElementById('searchBox').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        const match = findSpecies(event.target.value)[0];
+        if (match) selectSpecies(match.key);
+      }
+    });
+    document.getElementById('searchButton').addEventListener('click', () => {
+      const match = findSpecies(document.getElementById('searchBox').value)[0];
+      if (match) selectSpecies(match.key);
+    });
+    document.getElementById('playButton').addEventListener('click', (event) => {
+      playing = !playing;
+      event.target.textContent = playing ? 'Pause' : 'Play';
+      scheduleNextFrame();
+    });
+    document.getElementById('frameRange').addEventListener('input', (event) => {
+      renderFrame(Number(event.target.value));
+    });
+
+    fetchJson(DATA_ROOT + 'species-index.json')
+      .then((index) => {
+        speciesList = index;
+        document.getElementById('speciesSubtitle').textContent = `${index.length.toLocaleString()} species available`;
+        const defaultSpecies = [...index].sort((a, b) => b.totalObservations - a.totalObservations)[0];
+        if (defaultSpecies) selectSpecies(defaultSpecies.key);
+      })
+      .catch((error) => {
+        document.getElementById('speciesSubtitle').textContent = error.message;
+      });
+  </script>
+</body>
+</html>

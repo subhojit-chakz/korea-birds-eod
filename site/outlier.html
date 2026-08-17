@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outlier Check - South Korea eBird EOD</title>
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="outlier-page">
+  <header class="topbar">
+    <div>
+      <h1>Observation Outlier Check</h1>
+      <p>Estimate whether a species, Korean province, and time of year look typical in the EOD history.</p>
+    </div>
+    <div class="source-note">
+      <a href="index.html">Checklist</a>
+    </div>
+  </header>
+
+  <main class="outlier-shell">
+    <section class="outlier-form" aria-label="Observation inputs">
+      <label class="field">
+        <span>Species</span>
+        <input id="speciesInput" list="speciesOptions" type="search" placeholder="Start typing a common or scientific name">
+        <datalist id="speciesOptions"></datalist>
+      </label>
+      <label class="field">
+        <span>Location</span>
+        <select id="provinceSelect"></select>
+      </label>
+      <label class="field">
+        <span>Latitude</span>
+        <input id="latInput" type="number" min="33" max="39" step="0.0001" placeholder="Optional">
+      </label>
+      <label class="field">
+        <span>Longitude</span>
+        <input id="lngInput" type="number" min="124" max="132" step="0.0001" placeholder="Optional">
+      </label>
+      <label class="field">
+        <span>Time of year</span>
+        <select id="monthSelect">
+          <option value="1">January</option>
+          <option value="2">February</option>
+          <option value="3">March</option>
+          <option value="4">April</option>
+          <option value="5">May</option>
+          <option value="6">June</option>
+          <option value="7">July</option>
+          <option value="8">August</option>
+          <option value="9">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+      </label>
+      <button id="scoreBtn" class="primary-button" type="button">Calculate</button>
+    </section>
+    <p id="locationStatus" class="location-status" aria-live="polite"></p>
+
+    <section id="result" class="outlier-result" aria-live="polite">
+      <div class="probability-panel">
+        <span id="verdict" class="badge">Waiting for input</span>
+        <div class="probability-row">
+          <div>
+            <b id="normalPct">--</b>
+            <span>normal probability</span>
+          </div>
+          <div>
+            <b id="outlierPct">--</b>
+            <span>outlier probability</span>
+          </div>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
+        <p id="resultText" class="description">Choose a species, location, and month to estimate historical support.</p>
+      </div>
+
+      <div class="evidence-grid">
+        <div>
+          <b id="cellCount">0</b>
+          <span>same province/month-window records</span>
+        </div>
+        <div>
+          <b id="seasonCount">0</b>
+          <span>same month-window records</span>
+        </div>
+        <div>
+          <b id="placeCount">0</b>
+          <span>same province records</span>
+        </div>
+        <div>
+          <b id="totalCount">0</b>
+          <span>species records in model</span>
+        </div>
+        <div>
+          <b id="nearestDistance">--</b>
+          <span>nearest fallback distance</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="model-note">
+      <h2>Model Notes</h2>
+      <p>
+        This is an empirical EOD-history score for South Korea. It uses presence records only,
+        so it measures historical support rather than true detectability-corrected occurrence.
+        The month score uses the selected month plus the previous and next month. If the selected
+        location has no direct species records, the score falls back to the nearest species EOD
+        location; if needed, it reports the nearest EOD hotspot as spatial context.
+      </p>
+    </section>
+  </main>
+
+  <script src="assets/outlier.js"></script>
+</body>
+</html>
